@@ -144,7 +144,10 @@ CloudResult readJson(const char *url, const uint8_t *body, size_t size, const ch
     for (int c = input.read(); c >= 0; c = input.read()) {
       if (c != ' ' && c != '\n' && c != '\r' && c != '\t') return {"BigModel returned unexpected data after its JSON response."};
     }
-    if (!input.oversized && !response.error) return {};
+    if (!input.oversized && !response.error) {
+      if (!document["error"].isNull()) return {"BigModel returned an API error. Check the account and model settings."};
+      return {};
+    }
   }
   if (input.oversized) return {"The cloud response exceeded the device limit."};
   return {response.error ? response.error : "BigModel returned invalid JSON."};
@@ -285,7 +288,7 @@ CloudResult requestChat(JsonDocument request, String &reply, ReplyProgress progr
     if (result.error) return result;
     const char *status = doc["task_status"] | "";
     if (strcmp(status, "PROCESSING") == 0) continue;
-    if (strcmp(status, "FAIL") == 0 || !doc["error"].isNull()) return {"BigModel reported a failed asynchronous job."};
+    if (strcmp(status, "FAIL") == 0) return {"BigModel reported a failed asynchronous job."};
     if (strcmp(status, "SUCCESS") == 0 || (!*status && doc["choices"].is<JsonArray>())) {
       return readCompletion(doc["choices"][0], reply);
     }
@@ -297,6 +300,7 @@ CloudResult requestChat(JsonDocument request, String &reply, ReplyProgress progr
 CloudResult requestTranscription(const uint8_t *body, size_t size, const char *contentType, String &text) {
   JsonDocument filter;
   filter["text"] = true;
+  filter["error"]["code"] = true;
   JsonDocument doc;
   CloudResult result = readJson(AsrUrl, body, size, contentType, millis(), doc, filter);
   if (result.error) return result;

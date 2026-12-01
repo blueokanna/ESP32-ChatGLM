@@ -56,8 +56,8 @@ static void connectWiFi() {
 void setup() {
   Serial.begin(115200);
   constexpr char apiKey[] = CHAT_BIGMODEL_API_KEY;
-  if (sizeof(apiKey) <= 1 || strspn(apiKey, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-") != sizeof(apiKey) - 1) {
-    Serial.println("Set a valid BigModel API key in ChatGLM/secrets.h.");
+  if (!Config::validBearerToken(apiKey, sizeof(apiKey) - 1)) {
+    Serial.println("Set CHAT_BIGMODEL_API_KEY to the standard BigModel API key in ChatGLM/secrets.h.");
     return;
   }
   for (const WiFiProfile &network : Networks) {

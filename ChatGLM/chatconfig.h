@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include <string.h>
 #include <time.h>
 
 #if __has_include("secrets.h")
@@ -34,6 +35,11 @@
 enum class ChatMode { Sync, Async, Streaming };
 
 namespace Config {
+inline bool validBearerToken(const char *token, size_t length) {
+  const size_t valueLength = strspn(token, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~+/");
+  return valueLength && valueLength + strspn(token + valueLength, "=") == length;
+}
+
 constexpr const char *Model = "glm-5.3";
 constexpr ChatMode Mode = ChatMode::CHAT_MODE;
 constexpr const char *SystemPrompt = "Reply in the user's language. Be concise and state uncertainty when appropriate.";
